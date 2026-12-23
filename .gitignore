@@ -10,8 +10,7 @@ venv/
 .env.*
 !.env.example
 
-# Downloaded datasets and generated results
-data/
+# Generated results
 outputs/
 
 # Editor and OS files
