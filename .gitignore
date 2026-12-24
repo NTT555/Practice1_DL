@@ -18,3 +18,6 @@ outputs/
 .idea/
 .DS_Store
 Thumbs.db
+
+# IDX files extracted from the committed .gz archives
+data/FashionMNIST/raw/*-ubyte
