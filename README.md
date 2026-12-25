@@ -112,7 +112,18 @@ Hai mô hình bất đồng về việc phân loại đúng trên 750 ảnh. CNN
 
 Trong phạm vi Practice 1, **CNN hai khối tích chập là mô hình cho kết quả tốt hơn**: accuracy cao hơn và loss thấp hơn trên cả validation lẫn test, với 20.490 tham số. Cách xử lý các vùng pixel lân cận là một khác biệt kiến trúc đáng chú ý. Thực nghiệm so sánh hai mạng hoàn chỉnh nên chưa tách được mức đóng góp riêng của tích chập, pooling hay số tham số.
 
-[Notebook](Practice_1.ipynb) chứa phần EDA, kiểm tra một bước cập nhật, lịch sử loss/accuracy từng epoch, biểu đồ và dự đoán từng ảnh. Notebook chạy từ thư mục gốc với Python, PyTorch, NumPy, pandas, Matplotlib và Jupyter/IPython. Phần đọc IDX và chia tập nằm trong [src/data.py](src/data.py), hai kiến trúc nằm trong [src/models.py](src/models.py), còn vòng lặp train và đánh giá dùng chung nằm trong [src/engine.py](src/engine.py). Mỗi lần chạy tạo checkpoint, lịch sử CSV và biểu đồ trong `outputs/mlp/<run_id>/` và `outputs/cnn/<run_id>/`.
+[Notebook](Practice_1.ipynb) chứa phần EDA, kiểm tra một bước cập nhật, lịch sử loss/accuracy từng epoch, biểu đồ và dự đoán từng ảnh. Phần đọc IDX và chia tập nằm trong [src/data.py](src/data.py), hai kiến trúc nằm trong [src/models.py](src/models.py), còn vòng lặp train và đánh giá dùng chung nằm trong [src/engine.py](src/engine.py).
+
+Để chạy lại thí nghiệm, dùng môi trường Python 3.11 và thực hiện hai lệnh sau từ thư mục gốc của repo. Lệnh đầu cài các phiên bản thư viện trong [requirements.txt](requirements.txt). Sau khi notebook mở, chọn **Run All Cells**.
+
+```bash
+python -m pip install -r requirements.txt
+python -m jupyterlab Practice_1.ipynb
+```
+
+MLP và CNN dùng chung mã lần chạy theo mẫu `YYYYMMDD-HHMMSS_run_NN`. Ví dụ, `20261226-001026_run_01` là lần chạy 01, bắt đầu lúc 00:10:26 ngày 26/12/2026. Notebook lấy số lớn nhất trong các thư mục kết quả của cả hai mô hình rồi tăng một. Khi chưa có kết quả trên máy, số thứ tự bắt đầu từ `01`.
+
+Mỗi mô hình lưu checkpoint tốt nhất (`best.pt`), lịch sử từng epoch (`history.csv`) và biểu đồ (`loss.png`) trong `outputs/mlp/<run_id>/` hoặc `outputs/cnn/<run_id>/`. Bảng so sánh hai mô hình (`comparison.csv`) nằm trong thư mục CNN cùng mã. Các tệp trong `outputs/` được tạo cục bộ khi chạy; các hình dùng trong báo cáo được lưu riêng tại [docs/figures](docs/figures/).
 
 ## Tài liệu tham khảo
 
