@@ -1,0 +1,11 @@
+# Python 3.11
+torch==2.15.0
+numpy==2.2.6
+pandas==2.3.3
+matplotlib==3.10.7
+
+# Notebook and HTML tables (pandas Styler)
+jupyterlab==4.5.9
+ipykernel==7.1.0
+ipython==9.7.0
+Jinja2==3.1.6
