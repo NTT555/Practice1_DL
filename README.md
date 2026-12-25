@@ -27,6 +27,49 @@ MLP nối từng neuron ẩn với toàn bộ 784 pixel. CNN dùng chung bộ l�
 
 Cả hai mạng trả về 10 logits và dùng **CrossEntropyLoss, Adam, learning rate 0,001, batch size 64, seed 42 và 10 epoch**. Trong mỗi batch train, PyTorch tính gradient bằng lan truyền ngược và Adam cập nhật trọng số. Cuối mỗi epoch, mô hình được đánh giá trên toàn bộ validation với trọng số cố định. Loss được tính trung bình theo số ảnh. Checkpoint lưu epoch đầu tiên đạt validation accuracy cao nhất; notebook nạp lại trọng số và đối chiếu accuracy trước khi đánh giá trên test.
 
+### 2.1. Sơ đồ kiến trúc hệ thống
+
+[Practice_1.ipynb](Practice_1.ipynb) điều phối thí nghiệm. Hai mô hình dùng chung phần đọc dữ liệu và vòng lặp huấn luyện. Mỗi mô hình có lịch sử học và checkpoint riêng.
+
+```mermaid
+flowchart TD
+    raw["Ảnh và nhãn IDX"] --> data["src/data.py · create_dataloaders"]
+    data -->|Train| train["src/engine.py · train_one_epoch"]
+    models["src/models.py · MLPBaseline hoặc CNNClassifier"] --> train
+    train -->|Mô hình sau mỗi epoch| val["src/engine.py · evaluate trên validation"]
+    data -->|Validation| val
+    train -->|Loss và accuracy| history["Notebook · Lịch sử theo epoch và biểu đồ loss"]
+    val -->|Loss và accuracy| history
+    val -->|Validation accuracy cao nhất| best["Notebook · Lưu rồi nạp lại best.pt"]
+    best --> test["Notebook · Đánh giá và suy luận trên test"]
+    data -->|Test| test
+    test --> report["Bảng so sánh và ảnh đối chiếu dự đoán"]
+```
+
+### 2.2. Bảng giao diện giữa các module
+
+Trong bảng, `B` là số ảnh thực tế trong một batch. Mỗi nhãn ở vị trí `i` đi cùng ảnh ở vị trí `i`.
+
+| Nơi tạo → nơi nhận | Dữ liệu trao đổi | Cách sử dụng |
+| --- | --- | --- |
+| `data.create_dataloaders()` → notebook | Ba `DataLoader` theo thứ tự train, validation, test | Notebook truyền đúng loader cho từng giai đoạn. Chỉ loader train xáo trộn mẫu. |
+| DataLoader → `engine` → mô hình | Ảnh `float32 [B, 1, 28, 28]` trong [0, 1] và nhãn `long [B]` trong 0–9 | Engine chuyển batch sang thiết bị đang dùng, truyền ảnh vào mô hình và giữ nhãn để tính loss, accuracy. |
+| `model(images)` → hàm loss và bước dự đoán | Logits `[B, 10]` | `CrossEntropyLoss` nhận logits cùng nhãn thật. `argmax(dim=1)` trả về một mã lớp cho mỗi ảnh. |
+| `train_one_epoch()`, `evaluate()` → notebook | Từ điển gồm `loss` trung bình mỗi ảnh và `accuracy` trong [0, 1] | Notebook ghép kết quả train và validation theo epoch để vẽ biểu đồ và chọn checkpoint. |
+| Checkpoint → mô hình → phần trực quan hóa | `model_state_dict`, tên kiến trúc, thứ tự nhãn và quy ước tiền xử lý | Sau khi nạp trọng số, notebook ghép dự đoán của MLP và CNN với cùng ảnh test và nhãn thật. |
+
+### 2.3. Pipeline thực nghiệm 7 bước
+
+| Bước | Công việc | Kết quả trong bài thực hành |
+| ---: | --- | --- |
+| 1 | Xác định nguồn dữ liệu | Bốn tệp IDX của FashionMNIST cung cấp hai cặp ảnh–nhãn cho train và test. |
+| 2 | Khảo sát dữ liệu | Bảng phân bố lớp, biểu đồ mức xám và lưới ảnh minh họa 10 lớp. Thống kê pixel và ảnh minh họa lấy từ phần train sau khi chia. |
+| 3 | Chuẩn bị đầu vào | Chia phân tầng thành 54.000 ảnh train và 6.000 ảnh validation, giữ 10.000 ảnh test gốc. Chuyển pixel về [0, 1] và tạo batch 64 ảnh. |
+| 4 | Xây dựng hai kiến trúc | MLP có một lớp ẩn 128 neuron; CNN có hai khối tích chập 16 và 32 kênh. Cả hai trả về 10 logits cho mỗi ảnh. |
+| 5 | Huấn luyện | Mỗi mô hình học 10 epoch bằng Adam; notebook ghi train loss và train accuracy sau mỗi epoch. |
+| 6 | Đánh giá trên validation và chọn checkpoint | Sau từng epoch, notebook ghi validation loss và accuracy, lưu trọng số khi accuracy tăng. Cả hai mô hình đạt validation accuracy cao nhất ở epoch 9. |
+| 7 | Nạp lại, đánh giá cuối và phân tích lỗi | Hai checkpoint được đánh giá trên cùng 10.000 ảnh test. Dự đoán theo từng ảnh tạo thành bốn nhóm đúng/sai để so sánh ở mục 5. |
+
 ## 3. Kết quả phân loại
 
 Các chỉ số trong bảng được đo tại checkpoint đã chọn của từng mô hình. Accuracy càng cao càng tốt; cross-entropy loss càng thấp càng tốt.
