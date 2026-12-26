@@ -20,17 +20,24 @@ def _run_epoch(
     correct = 0
     sample_count = 0
 
+    # Chỉ tính gradient khi huấn luyện
     with torch.set_grad_enabled(training):
         for images, labels in batches:
             images, labels = images.to(device), labels.to(device)
             if training:
+                # Xóa gradient của batch trước
                 optimizer.zero_grad(set_to_none=True)
+            # Lan truyền thuận
             logits = model(images)
+            # Tính giá trị mất mát
             loss = criterion(logits, labels)
             if training:
+                # Lan truyền ngược
                 loss.backward()
+                # Cập nhật trọng số
                 optimizer.step()
 
+            # Cộng dồn loss và số dự đoán đúng theo số ảnh
             batch_size = labels.size(0)
             total_loss += loss.item() * batch_size
             correct += (logits.detach().argmax(dim=1) == labels).sum().item()
